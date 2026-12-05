@@ -20,7 +20,6 @@ The project demonstrates how multiple insurance data sources can be processed, c
 
 ## ETL Workflow
 
-
 1. **Data Ingestion** - Read insurance source files.
 2. **Data Validation** - Validate file names, extensions, row counts, and columns using JSON control files.
 3. **Preprocessing** - Clean data, handle duplicates, and prepare datasets.
@@ -29,7 +28,6 @@ The project demonstrates how multiple insurance data sources can be processed, c
 6. **Reporting** - Generate policy-wise and city-wise KPI reports.
 7. **Audit Logging** - Record pipeline execution events.
 8. **Data Retention** - Archive source files after successful processing.
-
 
 ## Project Features
 
@@ -49,38 +47,38 @@ The project demonstrates how multiple insurance data sources can be processed, c
 
 ```text
 InsureDataPipeline/
-│
-├── config/
-│   └── control_files/
-│
-├── data/
-│   ├── ingestion/
-│   ├── preprocessing/
-│   ├── curated/
-│   └── retention/
-│
-├── logs/
-│
-├── src/
-│   ├── main.py
-│   ├── read_source.py
-│   ├── read_all_sources.py
-│   ├── validate_source.py
-│   ├── preprocessing_engine.py
-│   ├── transformation_engine.py
-│   ├── semantic_engine.py
-│   ├── check_data_quality.py
-│   ├── verify_preprocessed.py
-│   ├── audit_logger.py
-│   └── retention_manager.py
-│
-├── tests/
-│
-├── requirements.txt
-├── setup_project.py
-├── test_environment.py
-└── README.md
-
+|
+|-- config/
+|   |-- control_files/
+|
+|-- data/
+|   |-- ingestion/
+|   |-- preprocessing/
+|   |-- curated/
+|   |-- retention/
+|
+|-- logs/
+|
+|-- src/
+|   |-- main.py
+|   |-- read_source.py
+|   |-- read_all_sources.py
+|   |-- validate_source.py
+|   |-- preprocessing_engine.py
+|   |-- transformation_engine.py
+|   |-- semantic_engine.py
+|   |-- check_data_quality.py
+|   |-- verify_preprocessed.py
+|   |-- audit_logger.py
+|   |-- retention_manager.py
+|
+|-- tests/
+|
+|-- requirements.txt
+|-- setup_project.py
+|-- test_environment.py
+|-- README.md
+```
 
 ## Installation
 
@@ -136,6 +134,4 @@ The ETL pipeline, data validation, error handling, audit logging, and automated 
 
 **Python Developer / Data Engineering Portfolio Project**
 
-
 GitHub: https://github.com/aqarias
-
