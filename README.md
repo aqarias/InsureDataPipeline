@@ -20,14 +20,38 @@ The project demonstrates how multiple insurance data sources can be processed, c
 
 ## ETL Workflow
 
-1. **Data Ingestion** – Read insurance source files.
-2. **Data Validation** – Validate file names, extensions, row counts, and columns using JSON control files.
-3. **Preprocessing** – Clean data, handle duplicates, and prepare datasets.
-4. **Transformation** – Merge and transform insurance datasets.
-5. **Curated Layer** – Generate structured insurance and payment datasets.
-6. **Reporting** – Generate policy-wise and city-wise KPI reports.
-7. **Audit Logging** – Record pipeline execution events.
-8. **Data Retention** – Archive source files after successful processing.
+
+1. **Data Ingestion** - Read insurance source files.
+2. **Data Validation** - Validate file names, extensions, row counts, and columns using JSON control files.
+3. **Preprocessing** - Clean data, handle duplicates, and prepare datasets.
+4. **Transformation** - Merge and transform insurance datasets.
+5. **Curated Layer** - Generate structured insurance and payment datasets.
+6. **Reporting** - Generate policy-wise and city-wise KPI reports.
+7. **Audit Logging** - Record pipeline execution events.
+8. **Data Retention** - Archive source files after successful processing.
+
+## Project Structure
+
+```text
+InsureDataPipeline/
+|
+|-- config/
+|   |-- control_files/
+|
+|-- data/
+|   |-- ingestion/
+|   |-- preprocessing/
+|   |-- curated/
+|   |-- retention/
+|
+|-- logs/
+|-- src/
+|-- tests/
+|-- requirements.txt
+|-- setup_project.py
+|-- test_environment.py
+|-- README.md
+>>>>>>> f602757 (Improve project README documentation)
 
 ## Project Features
 
@@ -78,7 +102,7 @@ InsureDataPipeline/
 ├── setup_project.py
 ├── test_environment.py
 └── README.md
-```
+
 
 ## Installation
 
@@ -134,4 +158,6 @@ The ETL pipeline, data validation, error handling, audit logging, and automated 
 
 **Python Developer / Data Engineering Portfolio Project**
 
+
 GitHub: https://github.com/aqarias
+
