@@ -1,9 +1,12 @@
-
 # InsureDataPipeline
+
+**An End-to-End Insurance ETL Pipeline using Python**
 
 ## Project Overview
 
-InsureDataPipeline is a Python-based ETL project designed to process insurance data through automated data validation, preprocessing, transformation and reporting.
+InsureDataPipeline is a Python-based ETL (Extract, Transform, Load) project designed to process insurance data through automated ingestion, validation, preprocessing, transformation, and reporting.
+
+The project demonstrates how multiple insurance data sources can be processed, cleaned, validated, and transformed into structured datasets for analysis and reporting.
 
 ## Technologies Used
 
@@ -15,35 +18,81 @@ InsureDataPipeline is a Python-based ETL project designed to process insurance d
 - PyArrow
 - Unit Testing
 
+## ETL Workflow
+
+1. **Data Ingestion** – Read insurance source files.
+2. **Data Validation** – Validate file names, extensions, row counts, and columns using JSON control files.
+3. **Preprocessing** – Clean data, handle duplicates, and prepare datasets.
+4. **Transformation** – Merge and transform insurance datasets.
+5. **Curated Layer** – Generate structured insurance and payment datasets.
+6. **Reporting** – Generate policy-wise and city-wise KPI reports.
+7. **Audit Logging** – Record pipeline execution events.
+8. **Data Retention** – Archive source files after successful processing.
+
 ## Project Features
 
-1. Automated source file validation.
-2. JSON-based control file validation.
-3. Data cleaning and duplicate removal.
-4. Data preprocessing and Parquet generation.
-5. Curated insurance data transformation.
-6. Policy-wise KPI reporting.
-7. City-wise KPI reporting.
-8. Audit logging.
-9. Source file archival.
-10. Automated testing.
+- Automated source file validation.
+- JSON-based control file validation.
+- Data cleaning and duplicate removal.
+- CSV and Parquet processing.
+- Insurance data transformation and merging.
+- Curated insurance and payment datasets.
+- Policy-wise KPI reporting.
+- City-wise KPI reporting.
+- Audit logging.
+- Source file archival.
+- Automated testing and error handling.
 
 ## Project Structure
 
 ```text
 InsureDataPipeline/
+│
 ├── config/
+│   └── control_files/
+│
 ├── data/
+│   ├── ingestion/
+│   ├── preprocessing/
+│   ├── curated/
+│   └── retention/
+│
 ├── logs/
+│
 ├── src/
+│   ├── main.py
+│   ├── read_source.py
+│   ├── read_all_sources.py
+│   ├── validate_source.py
+│   ├── preprocessing_engine.py
+│   ├── transformation_engine.py
+│   ├── semantic_engine.py
+│   ├── check_data_quality.py
+│   ├── verify_preprocessed.py
+│   ├── audit_logger.py
+│   └── retention_manager.py
+│
 ├── tests/
+│
 ├── requirements.txt
+├── setup_project.py
+├── test_environment.py
 └── README.md
 ```
 
 ## Installation
 
-Clone or download the project.
+Clone the repository:
+
+```bash
+git clone https://github.com/aqarias/InsureDataPipeline.git
+```
+
+Navigate to the project directory:
+
+```bash
+cd InsureDataPipeline
+```
 
 Install dependencies:
 
@@ -63,18 +112,26 @@ python src/main.py
 python tests/run_all_tests.py
 ```
 
-## Output Files
+## Expected Outputs
 
-- Curated insurance dataset
-- Curated payment dataset
-- Policy-wise KPI report
-- City-wise KPI report
-- Audit log
+The pipeline generates:
+
+- Curated insurance dataset.
+- Curated payment dataset.
+- Policy-wise KPI report.
+- City-wise KPI report.
+- Audit log.
+
+Generated data and logs are stored in their respective project directories and are excluded from GitHub.
 
 ## Project Status
 
-Under development.
+**Working Portfolio Project**
+
+The ETL pipeline, data validation, error handling, audit logging, and automated tests have been implemented and tested.
 
 ## Author
 
-Python Developer / Data Engineering Portfolio Project
+**Python Developer / Data Engineering Portfolio Project**
+
+GitHub: https://github.com/aqarias
