@@ -1,0 +1,27 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+.venv/
+venv/
+
+# Environment variables
+.env
+
+# VS Code
+.vscode/
+
+# Temporary files
+tempCodeRunnerFile.py
+
+# Generated logs
+logs/*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Project data and audit logs
+data/
+logs/
