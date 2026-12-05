@@ -30,28 +30,6 @@ The project demonstrates how multiple insurance data sources can be processed, c
 7. **Audit Logging** - Record pipeline execution events.
 8. **Data Retention** - Archive source files after successful processing.
 
-## Project Structure
-
-```text
-InsureDataPipeline/
-|
-|-- config/
-|   |-- control_files/
-|
-|-- data/
-|   |-- ingestion/
-|   |-- preprocessing/
-|   |-- curated/
-|   |-- retention/
-|
-|-- logs/
-|-- src/
-|-- tests/
-|-- requirements.txt
-|-- setup_project.py
-|-- test_environment.py
-|-- README.md
->>>>>>> f602757 (Improve project README documentation)
 
 ## Project Features
 
