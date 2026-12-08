@@ -3,109 +3,92 @@ from pathlib import Path
 import pandas as pd
 from datetime import date
 
-# Get project folder
-project_root = Path(__file__).resolve().parent.parent
-
-# Define folder locations
-data_folder = project_root / "data" / "ingestion"
-preprocessed_folder = project_root / "data" / "preprocessed"
-
-# Create preprocessed folder if it does not exist
-preprocessed_folder.mkdir(parents=True, exist_ok=True)
+from utils import INGESTION_FOLDER, PREPROCESSED_FOLDER
+from audit_logger import log_activity
 
 
-# Function to read source CSV file
-def read_source_file(file_name):
+def preprocess_file(file_name):
 
-    file_path = data_folder / file_name
+    print("\nProcessing:", file_name)
 
-    df = pd.read_csv(file_path)
+    try:
+        file_path = INGESTION_FOLDER / file_name
 
-    print("File loaded successfully:", file_name)
-    print("Dataset shape:", df.shape)
+        df = pd.read_csv(file_path)
 
-    return df
+        before_count = len(df)
 
+        df = df.drop_duplicates()
 
-# Function to remove duplicate records
-def remove_duplicates(df):
+        after_count = len(df)
 
-    before_count = len(df)
+        df["ingestion_date"] = date.today()
+        
+        file_date = file_name.split("_")[-1].replace(".csv", "")
 
-    df = df.drop_duplicates()
+        df["file_date"] = pd.to_datetime(
+            file_date,
+            format="%Y%m%d"
+        )
 
-    after_count = len(df)
+        output_name = file_name.replace(".csv", ".parquet")
 
-    removed_count = before_count - after_count
+        output_path = PREPROCESSED_FOLDER / output_name
 
-    print("Rows before cleaning:", before_count)
-    print("Rows after cleaning:", after_count)
-    print("Duplicates removed:", removed_count)
+        df.to_parquet(output_path, index=False)
 
-    return df
+        print("Rows before cleaning:", before_count)
+        print("Rows after cleaning:", after_count)
+        print("Duplicates removed:", before_count - after_count)
+        print("Saved:", output_name)
 
+        log_activity(
+            "PREPROCESSING",
+            "SUCCESS",
+            file_name + " preprocessed successfully"
+        )
 
-# Function to add ingestion date
-def add_ingestion_date(df):
+        return True
 
-    df["ingestion_date"] = date.today()
+    except Exception as error:
 
-    print("Ingestion date added successfully")
+        print("Preprocessing FAILED:", error)
 
-    return df
+        log_activity(
+            "PREPROCESSING",
+            "FAILED",
+            file_name + ": " + str(error)
+        )
 
-
-# Function to add file date
-def add_file_date(df, file_name):
-
-    file_date = file_name.split("_")[-1].replace(".csv", "")
-
-    df["file_date"] = pd.to_datetime(
-        file_date,
-        format="%Y%m%d"
-    )
-
-    print("File date added successfully")
-
-    return df
-
-
-# Function to save preprocessed data
-def save_preprocessed_file(df, file_name):
-
-    output_name = file_name.replace(".csv", ".parquet")
-
-    output_path = preprocessed_folder / output_name
-
-    df.to_parquet(output_path, index=False)
-
-    print("File saved successfully:", output_name)
+        return False
 
 
-# List of all source files
-source_files = [
-    "agents_20251017.csv",
-    "claims_20251017.csv",
-    "customers_20251017.csv",
-    "payments_20251017.csv",
-    "policies_20251017.csv"
-]
+def preprocess_all_files():
 
-# Process all source files
-for file_name in source_files:
+    source_files = [
+        "agents_20251017.csv",
+        "claims_20251017.csv",
+        "customers_20251017.csv",
+        "payments_20251017.csv",
+        "policies_20251017.csv"
+    ]
 
-    print("\n==============================")
-    print("Processing:", file_name)
-    print("==============================")
+    all_successful = True
 
-    df = read_source_file(file_name)
+    for file_name in source_files:
 
-    df = remove_duplicates(df)
+        result = preprocess_file(file_name)
 
-    df = add_ingestion_date(df)
+        if not result:
+            all_successful = False
 
-    df = add_file_date(df, file_name)
+    return all_successful
 
-    save_preprocessed_file(df, file_name)
 
-    print("Final dataset shape:", df.shape)
+if __name__ == "__main__":
+
+    if preprocess_all_files():
+        print("\nAll files preprocessed successfully!")
+    else:
+        print("\nSome files failed preprocessing.")
+        raise SystemExit(1)

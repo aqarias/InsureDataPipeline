@@ -1,212 +1,172 @@
-from pathlib import Path
+
 import pandas as pd
-# Get project folder
-project_root = Path(__file__).resolve().parent.parent
 
-# Define folder locations
-preprocessed_folder = project_root / "data" / "preprocessed"
-curated_folder = project_root / "data" / "curated"
-
-# Create curated folder if it does not exist
-curated_folder.mkdir(parents=True, exist_ok=True)
-
-# Function to read preprocessed Parquet files
-def read_preprocessed_file(file_name):
-
-    file_path = preprocessed_folder / file_name
-
-    df = pd.read_parquet(file_path)
-
-    print("File loaded successfully:", file_name)
-    print("Dataset shape:", df.shape)
-
-    return df
-
-# Test reading claims dataset
-claims_df = read_preprocessed_file("claims_20251017.parquet")
-
-print("\nFirst five records:")
-print(claims_df.head())
-
-# Load all four preprocessed datasets
-
-claims_df = read_preprocessed_file(
-    "claims_20251017.parquet"
+from utils import (
+    PREPROCESSED_FOLDER,
+    CURATED_FOLDER,
+    SEMANTIC_FOLDER
 )
-
-policies_df = read_preprocessed_file(
-    "policies_20251017.parquet"
-)
-
-customers_df = read_preprocessed_file(
-    "customers_20251017.parquet"
-)
-
-payments_df = read_preprocessed_file(
-    "payments_20251017.parquet"
-)
+from audit_logger import log_activity
 
 
-# Display dataset shapes
-print("\n========== DATASET SUMMARY ==========")
+def build_curated_and_semantic():
 
-print("Claims:", claims_df.shape)
-print("Policies:", policies_df.shape)
-print("Customers:", customers_df.shape)
-print("Payments:", payments_df.shape)
+    try:
+        print("\nLoading preprocessed datasets...")
 
-# Check Policy_ID relationship
+        claims_df = pd.read_parquet(
+            PREPROCESSED_FOLDER / "claims_20251017.parquet"
+        )
 
-matched_claims = claims_df["Policy_ID"].isin(
-    policies_df["Policy_ID"]
-).sum()
+        policies_df = pd.read_parquet(
+            PREPROCESSED_FOLDER / "policies_20251017.parquet"
+        )
 
-unmatched_claims = len(claims_df) - matched_claims
+        customers_df = pd.read_parquet(
+            PREPROCESSED_FOLDER / "customers_20251017.parquet"
+        )
 
-print("\n========== POLICY RELATIONSHIP CHECK ==========")
+        payments_df = pd.read_parquet(
+            PREPROCESSED_FOLDER / "payments_20251017.parquet"
+        )
 
-print("Total claims:", len(claims_df))
-print("Matched claims:", matched_claims)
-print("Unmatched claims:", unmatched_claims)
+        print("All datasets loaded successfully!")
 
-# Merge claims with policies
-claims_policies_df = pd.merge(
-    claims_df,
-    policies_df,
-    on="Policy_ID",
-    how="left"
-)
+        # Select required columns
+        claims_df = claims_df[
+            ["Claim_ID", "Policy_ID", "Claim_Amount", "Claim_Date"]
+        ]
 
-print("\n========== CLAIMS AND POLICIES MERGE ==========")
+        policies_df = policies_df[
+            ["Policy_ID", "Customer_ID", "Policy_Type",
+             "Premium_Amount", "Start_Date"]
+        ]
 
-print("Merged dataset shape:", claims_policies_df.shape)
+        customers_df = customers_df[
+            ["Customer_ID", "Customer_Name", "Gender", "Age", "City"]
+        ]
 
-print("\nFirst five records:")
-print(claims_policies_df.head())
+        payments_df = payments_df[
+            ["Policy_ID", "Payment_ID", "Payment_Date", "Payment_Amount"]
+        ]
 
-# Check Customer_ID relationship
+        # Merge claims with policies
+        curated_df = pd.merge(
+            claims_df,
+            policies_df,
+            on="Policy_ID",
+            how="left"
+        )
 
-matched_customers = claims_policies_df["Customer_ID"].isin(
-    customers_df["Customer_ID"]
-).sum()
+        # Merge customer details
+        curated_df = pd.merge(
+            curated_df,
+            customers_df,
+            on="Customer_ID",
+            how="left"
+        )
 
-unmatched_customers = len(claims_policies_df) - matched_customers
+        # Merge individual payment records
+        # This creates repeated claim rows where a policy has multiple payments
+        curated_df = pd.merge(
+            curated_df,
+            payments_df,
+            on="Policy_ID",
+            how="left"
+        )
 
-print("\n========== CUSTOMER RELATIONSHIP CHECK ==========")
+        print("\n========== CURATED DATA ==========")
+        print("Curated rows:", len(curated_df))
+        print("Unique claims:", curated_df["Claim_ID"].nunique())
 
-print("Total records:", len(claims_policies_df))
-print("Matched customers:", matched_customers)
-print("Unmatched customers:", unmatched_customers)
+        # Save enriched claims
+        CURATED_FOLDER.mkdir(parents=True, exist_ok=True)
 
-# Remove duplicate date metadata from policies
-claims_policies_df = claims_policies_df.drop(
-    columns=["ingestion_date_y", "file_date_y"]
-)
+        curated_path = CURATED_FOLDER / "claims_enriched.parquet"
 
-# Select required customer columns
-customers_for_merge = customers_df[
-    ["Customer_ID", "Customer_Name", "Gender", "Age", "City"]
-]
+        curated_df.to_parquet(curated_path, index=False)
 
-# Merge claims, policies and customers
-curated_df = pd.merge(
-    claims_policies_df,
-    customers_for_merge,
-    on="Customer_ID",
-    how="left"
-)
+        print("Saved:", curated_path)
 
-print("\n========== CUSTOMER MERGE ==========")
+        # Remove repeated claims before calculating KPIs
+        unique_claims = curated_df.drop_duplicates(
+            subset=["Claim_ID"]
+        ).copy()
 
-print("Curated dataset shape:", curated_df.shape)
+        print("\n========== UNIQUE CLAIMS ==========")
+        print("Unique claim rows:", len(unique_claims))
+        print(
+            "Total claim amount:",
+            unique_claims["Claim_Amount"].sum()
+        )
 
-print("\nFirst five records:")
-print(curated_df.head())
+        # Create semantic folder
+        SEMANTIC_FOLDER.mkdir(parents=True, exist_ok=True)
 
-# Check Payment and Policy relationship
+        # KPI 1: Policy type report
+        policy_kpi = unique_claims.groupby(
+            "Policy_Type",
+            as_index=False
+        ).agg(
+            Total_Claims_Amount=("Claim_Amount", "sum"),
+            Claims_Count=("Claim_ID", "nunique")
+        )
 
-matched_payments = payments_df["Policy_ID"].isin(
-    policies_df["Policy_ID"]
-).sum()
+        policy_kpi.to_csv(
+            SEMANTIC_FOLDER / "policy_type_kpi.csv",
+            index=False
+        )
 
-unmatched_payments = len(payments_df) - matched_payments
+        print("\n========== POLICY TYPE KPI ==========")
+        print(policy_kpi)
 
-print("\n========== PAYMENT RELATIONSHIP CHECK ==========")
+        # KPI 2: City report
+        city_kpi = unique_claims.groupby(
+            "City",
+            as_index=False
+        ).agg(
+            Avg_Claim_Amount=("Claim_Amount", "mean"),
+            Total_Claims_Amount=("Claim_Amount", "sum"),
+            Claims_Count=("Claim_ID", "nunique")
+        )
 
-print("Total payments:", len(payments_df))
-print("Matched payments:", matched_payments)
-print("Unmatched payments:", unmatched_payments)
+        city_kpi["Avg_Claim_Amount"] = (
+            city_kpi["Avg_Claim_Amount"].round(2)
+        )
 
-# Aggregate payments by Policy_ID
-payments_agg_df = payments_df.groupby(
-    "Policy_ID",
-    as_index=False
-).agg(
-    Total_Payment_Amount=("Payment_Amount", "sum"),
-    Payment_Count=("Payment_ID", "count")
-)
+        city_kpi.to_csv(
+            SEMANTIC_FOLDER / "city_kpi.csv",
+            index=False
+        )
 
-print("\n========== PAYMENT AGGREGATION ==========")
+        print("\n========== CITY KPI ==========")
+        print(city_kpi)
 
-print("Original payment rows:", len(payments_df))
-print("Aggregated policy rows:", len(payments_agg_df))
+        log_activity(
+            "TRANSFORMATION",
+            "SUCCESS",
+            "Curated data and both KPI reports created successfully"
+        )
 
-print("\nFirst five records:")
-print(payments_agg_df.head())
+        return True
 
-# Merge aggregated payments with curated data
-curated_df = pd.merge(
-    curated_df,
-    payments_agg_df,
-    on="Policy_ID",
-    how="left"
-)
+    except Exception as error:
 
-print("\n========== FINAL CURATED MERGE ==========")
+        print("\nTransformation FAILED:", error)
 
-print("Curated dataset shape:", curated_df.shape)
+        log_activity(
+            "TRANSFORMATION",
+            "FAILED",
+            str(error)
+        )
 
-print("\nFirst five records:")
-print(curated_df.head())
-
-# Check missing values in curated dataset
-print("\n========== CURATED DATA QUALITY CHECK ==========")
-
-print("\nMissing values in each column:")
-print(curated_df.isnull().sum())
-
-print("\nTotal missing values:", curated_df.isnull().sum().sum())
-
-print("\nDuplicate rows:", curated_df.duplicated().sum())
-
-# Save final curated dataset
-curated_path = curated_folder / "curated_insurance_data.parquet"
-
-curated_df.to_parquet(curated_path, index=False)
-
-print("\nCurated dataset saved successfully!")
-print("File location:", curated_path)
-print("Final dataset shape:", curated_df.shape)
+        return False
 
 
-# Read original payment dataset
-payments_df = read_preprocessed_file(
-    "payments_20251017.parquet"
-)
+if __name__ == "__main__":
 
-# Save detailed curated payment records
-curated_payments_df = payments_df.copy()
-
-payment_output_path = (
-    curated_folder / "curated_payments.parquet"
-)
-
-curated_payments_df.to_parquet(
-    payment_output_path,
-    index=False
-)
-
-print("\n========== CURATED PAYMENT DETAILS ==========")
-print("Payment records:", len(curated_payments_df))
-print("Payment columns:", curated_payments_df.columns.tolist())
-print("Payment file saved successfully!")
+    if build_curated_and_semantic():
+        print("\nTransformation and semantic reports completed!")
+    else:
+        print("\nPipeline transformation failed.")
+        raise SystemExit(1)

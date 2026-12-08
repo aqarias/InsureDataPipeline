@@ -2,8 +2,8 @@
 from pathlib import Path
 import unittest
 import pandas as pd
+import zipfile
 
-# Get project folder
 project_root = Path(__file__).resolve().parent.parent
 
 curated_folder = project_root / "data" / "curated"
@@ -50,17 +50,34 @@ class TestInsurancePipeline(unittest.TestCase):
         self.assertEqual(df["Claims_Count"].sum(), 182)
 
     def test_archived_source_files(self):
-        source_files = [
+
+        zip_path = archive_folder / "archive_20251017.zip"
+
+        self.assertTrue(zip_path.exists())
+
+        expected_files = {
             "agents_20251017.csv",
             "claims_20251017.csv",
             "customers_20251017.csv",
             "payments_20251017.csv",
             "policies_20251017.csv"
-        ]
+        }
 
-        for file_name in source_files:
-            file_path = archive_folder / file_name
-            self.assertTrue(file_path.exists(), file_name)
+        with zipfile.ZipFile(zip_path, "r") as archive:
+            actual_files = set(archive.namelist())
+
+        self.assertEqual(actual_files, expected_files)
+
+    def test_claims_enriched_row_count(self):
+
+        file_path = curated_folder / "claims_enriched.parquet"
+
+        self.assertTrue(file_path.exists())
+
+        df = pd.read_parquet(file_path)
+
+        self.assertEqual(len(df), 273)
+        self.assertEqual(df["Claim_ID"].nunique(), 182)
 
 
 if __name__ == "__main__":
