@@ -6,7 +6,7 @@
 
 InsureDataPipeline is a Python-based ETL (Extract, Transform, Load) project designed to process insurance data through automated ingestion, validation, preprocessing, transformation, and reporting.
 
-The project demonstrates how multiple insurance data sources can be processed, cleaned, validated, and transformed into structured datasets for analysis and reporting.
+The pipeline processes five raw insurance CSV files and generates structured datasets and business KPI reports.
 
 ## Technologies Used
 
@@ -17,17 +17,18 @@ The project demonstrates how multiple insurance data sources can be processed, c
 - Parquet
 - PyArrow
 - Unit Testing
+- Git and GitHub
 
 ## ETL Workflow
 
-1. **Data Ingestion** - Read insurance source files.
-2. **Data Validation** - Validate file names, extensions, row counts, and columns using JSON control files.
-3. **Preprocessing** - Clean data, handle duplicates, and prepare datasets.
-4. **Transformation** - Merge and transform insurance datasets.
-5. **Curated Layer** - Generate structured insurance and payment datasets.
-6. **Reporting** - Generate policy-wise and city-wise KPI reports.
-7. **Audit Logging** - Record pipeline execution events.
-8. **Data Retention** - Archive source files after successful processing.
+1. **Data Ingestion** – Read insurance source files.
+2. **Data Validation** – Validate file names, extensions, row counts, and columns using JSON control files.
+3. **Preprocessing** – Clean data, handle duplicates, and prepare datasets.
+4. **Transformation** – Merge and transform insurance datasets.
+5. **Curated Layer** – Generate enriched insurance datasets.
+6. **Reporting** – Generate policy-wise and city-wise KPI reports.
+7. **Audit Logging** – Record pipeline execution events.
+8. **Data Retention** – Archive source files after successful processing.
 
 ## Project Features
 
@@ -36,11 +37,10 @@ The project demonstrates how multiple insurance data sources can be processed, c
 - Data cleaning and duplicate removal.
 - CSV and Parquet processing.
 - Insurance data transformation and merging.
-- Curated insurance and payment datasets.
 - Policy-wise KPI reporting.
 - City-wise KPI reporting.
 - Audit logging.
-- Source file archival.
+- Source file archival using ZIP.
 - Automated testing and error handling.
 
 ## Project Structure
@@ -53,30 +53,27 @@ InsureDataPipeline/
 |
 |-- data/
 |   |-- ingestion/
-|   |-- preprocessing/
+|   |-- preprocessed/
 |   |-- curated/
+|   |-- semantic/
+|   |-- reports/
 |   |-- retention/
+|       |-- archive/
 |
 |-- logs/
 |
 |-- src/
-|   |-- main.py
-|   |-- read_source.py
-|   |-- read_all_sources.py
-|   |-- validate_source.py
+|   |-- utils.py
+|   |-- audit_logger.py
+|   |-- ingestion_manager.py
 |   |-- preprocessing_engine.py
 |   |-- transformation_engine.py
-|   |-- semantic_engine.py
-|   |-- check_data_quality.py
-|   |-- verify_preprocessed.py
-|   |-- audit_logger.py
 |   |-- retention_manager.py
+|   |-- main.py
 |
 |-- tests/
 |
 |-- requirements.txt
-|-- setup_project.py
-|-- test_environment.py
 |-- README.md
 ```
 
@@ -116,22 +113,28 @@ python tests/run_all_tests.py
 
 The pipeline generates:
 
-- Curated insurance dataset.
-- Curated payment dataset.
-- Policy-wise KPI report.
-- City-wise KPI report.
-- Audit log.
+- `claims_enriched.parquet` – Enriched claims dataset.
+- `policy_type_kpi.csv` – Policy-wise KPI report.
+- `city_kpi.csv` – City-wise KPI report.
+- ZIP archive containing the five original source CSV files.
+- Audit logs recording pipeline activities.
 
-Generated data and logs are stored in their respective project directories and are excluded from GitHub.
+Generated data and logs are stored in their respective project directories.
+
+## Automation
+
+The project is designed to support automated daily execution at **10:00 PM IST** using Windows Task Scheduler.
+
+New source CSV files must be available in the ingestion folder before each scheduled run.
 
 ## Project Status
 
 **Working Portfolio Project**
 
-The ETL pipeline, data validation, error handling, audit logging, and automated tests have been implemented and tested.
+The ETL pipeline, data validation, transformation, KPI reporting, audit logging, data archival, and automated tests have been implemented and successfully tested.
 
 ## Author
 
-**Python Developer / Data Engineering Portfolio Project**
+Python Developer / Data Engineering Portfolio Project
 
-GitHub: https://github.com/aqarias
+GitHub: https://github.com/aqarias/InsureDataPipeline
