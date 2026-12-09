@@ -4,7 +4,7 @@ from audit_logger import log_activity
 from ingestion_manager import validate_all_files
 from preprocessing_engine import preprocess_all_files
 from transformation_engine import build_curated_and_semantic
-from retention_manager import archive_file
+from retention_manager import archive_file, restore_source_files
 
 
 def run_pipeline():
@@ -15,6 +15,10 @@ def run_pipeline():
 
         # Step 1: Create required folders
         create_folders()
+
+        # Restore source CSV files if ingestion folder is empty
+        if not restore_source_files():
+           raise ValueError("Source file restoration failed")
 
         # Step 2: Ingestion and validation
         print("\nSTEP 1: INGESTION")

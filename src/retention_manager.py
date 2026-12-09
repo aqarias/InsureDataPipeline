@@ -1,4 +1,4 @@
-
+from pathlib import Path
 import zipfile
 
 from utils import INGESTION_FOLDER, ARCHIVE_FOLDER
@@ -71,6 +71,41 @@ def archive_file():
             str(error)
         )
 
+        return False
+
+def restore_source_files():
+
+    try:
+        INGESTION_FOLDER.mkdir(parents=True, exist_ok=True)
+
+        # Check whether CSV files already exist
+        if list(INGESTION_FOLDER.glob("*.csv")):
+            print("Source CSV files already available.")
+            return True
+
+        # Find the existing archive
+        zip_path = ARCHIVE_FOLDER / "archive_20251017.zip"
+
+        if not zip_path.exists():
+            raise FileNotFoundError("Source archive not found")
+
+        # Restore CSV files
+        with zipfile.ZipFile(zip_path, "r") as archive:
+
+            for file_name in archive.namelist():
+
+                if Path(file_name).name == file_name and file_name.endswith(".csv"):
+
+                    with archive.open(file_name) as source:
+                        with open(INGESTION_FOLDER / file_name, "wb") as target:
+                            target.write(source.read())
+
+        print("Source CSV files restored successfully.")
+        return True
+
+    except Exception as error:
+
+        print("Restore FAILED:", error)
         return False
 
 
