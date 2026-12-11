@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Analysis | InsureDataPipeline</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>🛡️ InsureData</h2>
+        <p>Analytics Dashboard</p>
+        <hr>
+        <p><a href="/" style="color:white;">Overview</a></p>
+        <p><a href="/claims" style="color:white;">Claims Analysis</a></p>
+        <p><a href="/policies" style="color:white;">Policy Analysis</a></p>
+        <p><a href="/customers" style="color:white;">Customer Analysis</a></p>
+    </div>
+
+    <main class="main-content">
+        <h1>Customer Analysis</h1>
+        <p>Customer demographics and insurance insights</p>
+
+        <div class="cards">
+            <div class="card">
+                <h3>Total Customers</h3>
+                <h2>{{ total_customers }}</h2>
+            </div>
+
+            <div class="card">
+                <h3>Total Cities</h3>
+                <h2>{{ total_cities }}</h2>
+            </div>
+
+            <div class="card">
+                <h3>Average Customer Age</h3>
+                <h2>{{ average_age }}</h2>
+            </div>
+        </div>
+
+        <div class="chart-box">
+            <h3>Customer Details</h3>
+
+            <table width="100%" cellpadding="12">
+                <thead>
+                    <tr>
+                        <th>Customer ID</th>
+                        <th>Customer Name</th>
+                        <th>Gender</th>
+                        <th>Age</th>
+                        <th>City</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for customer in customers %}
+                    <tr>
+                        <td>{{ customer.Customer_ID }}</td>
+                        <td>{{ customer.Customer_Name }}</td>
+                        <td>{{ customer.Gender }}</td>
+                        <td>{{ customer.Age }}</td>
+                        <td>{{ customer.City }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+</body>
+</html>

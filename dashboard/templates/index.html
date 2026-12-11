@@ -1,0 +1,66 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insurance Analytics Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>InsureDataPipeline</h2>
+
+        <a href="/" class="active">Dashboard</a>
+        <a href="/claims">Claims Analysis</a>
+        <a href="/policies">Policy Analysis</a>
+        <a href="/customers">Customer Analysis</a>
+    </div>
+
+    <main class="main-content">
+
+        <h1>Insurance Analytics Dashboard</h1>
+        <p>Welcome to InsureDataPipeline</p>
+
+        <div class="cards">
+            <div class="card">
+                <h3>Total Claims</h3>
+                <h2 id="totalClaims">Loading...</h2>
+            </div>
+
+            <div class="card">
+                <h3>Total Claim Amount</h3>
+                <h2 id="totalAmount">Loading...</h2>
+            </div>
+
+            <div class="card">
+                <h3>Total Customers</h3>
+                <h2 id="totalCustomers">Loading...</h2>
+            </div>
+
+            <div class="card">
+                <h3>Average Claim</h3>
+                <h2 id="averageClaim">Loading...</h2>
+            </div>
+        </div>
+
+        <div class="charts">
+            <div class="chart-box">
+                <h3>Claims by Policy Type</h3>
+                <canvas id="policyChart"></canvas>
+            </div>
+
+            <div class="chart-box">
+                <h3>City-wise Claim Amount</h3>
+                <canvas id="cityChart"></canvas>
+            </div>
+        </div>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>

@@ -1,0 +1,71 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Policy Analysis | InsureDataPipeline</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>🛡️ InsureData</h2>
+        <p>Analytics Dashboard</p>
+        <hr>
+        <p><a href="/" style="color:white;">Overview</a></p>
+        <p><a href="/claims" style="color:white;">Claims Analysis</a></p>
+        <p><a href="/policies" style="color:white;">Policy Analysis</a></p>
+        <p><a href="/customers" style="color:white;">Customer Analysis</a></p>
+    </div>
+
+    <main class="main-content">
+        <h1>Policy Analysis</h1>
+        <p>Insurance policy performance and claim distribution</p>
+
+        <div class="cards">
+            <div class="card">
+                <h3>Total Policy Types</h3>
+                <h2>{{ total_policy_types }}</h2>
+            </div>
+
+            <div class="card">
+                <h3>Total Claims</h3>
+                <h2>{{ total_claims }}</h2>
+            </div>
+
+            <div class="card">
+                <h3>Total Claim Amount</h3>
+                <h2>₹{{ "{:,.0f}".format(total_amount) }}</h2>
+            </div>
+        </div>
+
+        <div class="chart-box">
+            <h3>Policy Performance Summary</h3>
+
+            <table width="100%" cellpadding="12">
+                <thead>
+                    <tr>
+                        <th>Policy Type</th>
+                        <th>Total Claim Amount</th>
+                        <th>Claims Count</th>
+                        <th>Average Claim</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for policy in policies %}
+                    <tr>
+                        <td>{{ policy.Policy_Type }}</td>
+                        <td>₹{{ "{:,.0f}".format(policy.Total_Claim_Amount) }}</td>
+                        <td>{{ policy.Claims_Count }}</td>
+                        <td>₹{{ "{:,.0f}".format(policy.Average_Claim) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+</body>
+</html>
