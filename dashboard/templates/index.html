@@ -10,12 +10,12 @@
 <body>
 
     <div class="sidebar">
-        <h2>InsureDataPipeline</h2>
+        <h2>🛡️ InsureDataPipeline</h2>
 
-        <a href="/" class="active">Dashboard</a>
-        <a href="/claims">Claims Analysis</a>
-        <a href="/policies">Policy Analysis</a>
-        <a href="/customers">Customer Analysis</a>
+        <a href="/" class="{% if request.path == '/' %}active{% endif %}">📊 Dashboard</a>
+        <a href="/claims" class="{% if request.path == '/claims' %}active{% endif %}">📋 Claims Analysis</a>
+        <a href="/policies" class="{% if request.path == '/policies' %}active{% endif %}">📑 Policy Analysis</a>
+        <a href="/customers" class="{% if request.path == '/customers' %}active{% endif %}">👥 Customer Analysis</a>
     </div>
 
     <main class="main-content">

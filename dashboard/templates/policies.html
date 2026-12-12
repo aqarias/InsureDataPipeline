@@ -10,13 +10,11 @@
 <body>
 
     <div class="sidebar">
-        <h2>🛡️ InsureData</h2>
-        <p>Analytics Dashboard</p>
-        <hr>
-        <p><a href="/" style="color:white;">Overview</a></p>
-        <p><a href="/claims" style="color:white;">Claims Analysis</a></p>
-        <p><a href="/policies" style="color:white;">Policy Analysis</a></p>
-        <p><a href="/customers" style="color:white;">Customer Analysis</a></p>
+        <h2>🛡️ InsureDataPipeline</h2>
+        <a href="/" class="{% if request.path == '/' %}active{% endif %}">📊 Dashboard</a>
+        <a href="/claims" class="{% if request.path == '/claims' %}active{% endif %}">📋 Claims Analysis</a>
+        <a href="/policies" class="{% if request.path == '/policies' %}active{% endif %}">📑 Policy Analysis</a>
+        <a href="/customers" class="{% if request.path == '/customers' %}active{% endif %}">👥 Customer Analysis</a>
     </div>
 
     <main class="main-content">
@@ -43,7 +41,7 @@
         <div class="chart-box">
             <h3>Policy Performance Summary</h3>
 
-            <table width="100%" cellpadding="12">
+            <table>
                 <thead>
                     <tr>
                         <th>Policy Type</th>
